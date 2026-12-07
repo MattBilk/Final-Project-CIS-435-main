@@ -3,7 +3,7 @@ const cors = require('cors')
 const sqlite3 = require('sqlite3').verbose()
 const db = new sqlite3.Database('./store.db')
 db.on('open', () => {
-    console.log('Database connected!')
+    console.log('Database connected')
 })
 const app = express()
 
@@ -11,7 +11,7 @@ app.use(cors())
 app.use(express.json())
 
 app.get('/', (req, res) => {
-    res.send('Backend is running!')
+    res.send('Backend running')
 })
 
 app.listen(5000, () => {
