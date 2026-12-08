@@ -1,17 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
-
-const products = [
-  { id: 1, name: 'Shirt', price: 25 },
-  { id: 2, name: 'Hoodie', price: 50 },
-  { id: 3, name: 'Pants', price: 45 },
-  { id: 4, name: 'Shorts', price: 30 },
-  { id: 5, name: 'Shoes', price: 75 }
-]
 
 function App() {
   const [cart, setCart] = useState([])
   const [page, setPage] = useState('shop')
+
+  const [products, setProducts] = useState([])
+
+  useEffect(() => {
+    fetch('/api/products')
+    .then(response => response.json())
+    .then(data => setProducts(data))
+    .catch(error => console.error('Error loading products: ', error))
+  }, [])
 
   function addToCart(product) {
     setCart([...cart, product])

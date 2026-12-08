@@ -14,6 +14,12 @@ app.get('/', (req, res) => {
     res.send('Backend running')
 })
 
+app.get('/products', (req, res) => {
+    db.all('SELECT * FROM products', (err, rows) => {
+        res.json(rows)
+    })
+})
+
 app.listen(5000, () => {
     console.log('Server running on port 5000')
 })
@@ -55,3 +61,12 @@ else {
 }
     })
 })
+
+db.run(`
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        is_admin INTEGER NOT NULL DEFAULT 0
+    )
+`)
