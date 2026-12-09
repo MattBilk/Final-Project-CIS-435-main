@@ -66,7 +66,39 @@ db.run(`
     CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         username TEXT NOT NULL UNIQUE,
+        last_name TEXT NOT NULL DEFAULT '',
         password_hash TEXT NOT NULL,
         is_admin INTEGER NOT NULL DEFAULT 0
     )
-`)
+`, (err) => {
+    if (err) {
+        console.error(err.message)
+        return
+    }
+
+    db.all('PRAGMA table_info(users)', (err, columns) => {
+        if (err) {
+            console.error(err.message)
+            return
+        }
+
+        const hasLastName = columns.some(
+            column => column.name === 'last_name'
+        )
+
+        if (!hasLastName) {
+            db.run(`
+                ALTER TABLE users
+                ADD COLUMN last_name TEXT NOT NULL DEFAULT ''
+            `, (err) => {
+                if (err) {
+                    console.error(err.message)
+                } else {
+                    console.log('Last name column added successfully')
+                }
+            })
+        } else {
+            console.log('Last name column already exists')
+        }
+    })
+})
