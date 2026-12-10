@@ -1,2 +1,23 @@
 # Final-Project-CIS-435
 Matthew Bilko and Francisco Hernandez Clothing Store
+
+Commit #1: 11/30
+- Created React frontend and structure for the storefront.
+
+Commit #2: 12/2
+- Added CSS styling for frontend and changed appearance and layout of product display.
+
+Commit #3: 12/5
+- Added shopping cart functionality, which is adding and removing products, while also seeing product prices in cart. Also added styling for cart.
+
+Commit #4: 12/6
+- Created the SQLite database and product table. Added products to database.
+
+Commit #5: 12/7 into 12/8
+- Connected frontend to backend. Added a route for the backend to get products and configured frontend to display products correctly from SQLite.
+
+Commit #6: 12/8
+- Created user tables in SQLite, including emial, name, password, with administrator status. This is backend registration for now using password hashing and authentication tokens.
+
+Commit #7: 12/8
+-Quick start-app function for quickly loading up the site.

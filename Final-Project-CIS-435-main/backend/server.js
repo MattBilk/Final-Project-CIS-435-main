@@ -344,6 +344,8 @@ app.get('/account', (req, res) => {
     }
 })
 
+// ==================== AUTHENTICATION MIDDLEWARE ====================
+
 function authenticateUser(req, res, next) {
     const authHeader = req.headers.authorization
 
@@ -366,6 +368,135 @@ function authenticateUser(req, res, next) {
     }
 }
 
+// ==================== CHECKOUT ====================
+
+app.post('/checkout', authenticateUser, async (req, res) => {
+    const { cart } = req.body || {}
+
+    if (!Array.isArray(cart) || cart.length === 0) {
+        return res.status(400).json({
+            message: 'Shopping cart is empty'
+        })
+    }
+
+    const quantities = {}
+
+    for (const item of cart) {
+        if (!item || !Number.isInteger(item.id) || item.id <= 0) {
+            return res.status(400).json({
+                message: 'Invalid product'
+            })
+        }
+
+        quantities[item.id] = (quantities[item.id] || 0) + 1
+    }
+
+    const productIds = Object.keys(quantities).map(Number)
+    const placeholders = productIds.map(() => '?').join(',')
+
+    // Separate database connection for checkout transactions
+    const checkoutDb = new sqlite3.Database('./store.db')
+
+    const run = (sql, params = []) => new Promise((resolve, reject) => {
+        checkoutDb.run(sql, params, function (err) {
+            if (err) reject(err)
+            else resolve(this)
+        })
+    })
+
+    const all = (sql, params = []) => new Promise((resolve, reject) => {
+        checkoutDb.all(sql, params, (err, rows) => {
+            if (err) reject(err)
+            else resolve(rows)
+        })
+    })
+
+    let transactionStarted = false
+
+    try {
+        await run('PRAGMA foreign_keys = ON')
+        await run('PRAGMA busy_timeout = 5000')
+        await run('BEGIN IMMEDIATE')
+        transactionStarted = true
+
+        // Retrieve product information from database
+        const products = await all(
+            `SELECT * FROM products
+             WHERE id IN (${placeholders})`,
+            productIds
+        )
+
+        if (products.length !== productIds.length) {
+            await run('ROLLBACK')
+            transactionStarted = false
+
+            return res.status(400).json({
+                message: 'One or more products are invalid'
+            })
+        }
+
+        // Calculate total using database prices
+        let totalCents = 0
+
+        for (const product of products) {
+            totalCents += Math.round(product.price * 100)
+                * quantities[product.id]
+        }
+
+        const total = totalCents / 100
+
+        // Save purchase and connect it to the logged-in user
+        const order = await run(
+            `INSERT INTO orders (user_id, total)
+             VALUES (?, ?)`,
+            [req.userId, total]
+        )
+
+        const orderId = order.lastID
+
+        // Save individual purchased products
+        for (const product of products) {
+            await run(
+                `INSERT INTO order_items
+                 (order_id, product_id, quantity, price)
+                 VALUES (?, ?, ?, ?)`,
+                [
+                    orderId,
+                    product.id,
+                    quantities[product.id],
+                    product.price
+                ]
+            )
+        }
+
+        // Complete the transaction
+        await run('COMMIT')
+        transactionStarted = false
+
+        res.status(201).json({
+            message: 'Purchase completed successfully',
+            orderId: orderId,
+            total: total
+        })
+
+    } catch (error) {
+        if (transactionStarted) {
+            try {
+                await run('ROLLBACK')
+            } catch (rollbackError) {
+                console.error(rollbackError)
+            }
+        }
+
+        console.error(error)
+
+        res.status(500).json({
+            message: 'Checkout failed'
+        })
+    } finally {
+        checkoutDb.close()
+    }
+})
 
 // ==================== START SERVER ====================
 
