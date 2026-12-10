@@ -11,7 +11,12 @@ function App() {
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
   const [user, setUser] = useState(null)
-  const [token, setToken] = useState('')
+  const [token, setToken] = useState(
+  () => sessionStorage.getItem('token') || ''
+)
+  const [checkoutMessage, setCheckoutMessage] = useState('')
+  const [isCheckingOut, setIsCheckingOut] = useState(false)
+
 
   useEffect(() => {
     fetch('/api/products')
@@ -19,6 +24,30 @@ function App() {
     .then(data => setProducts(data))
     .catch(error => console.error('Error loading products: ', error))
   }, [])
+
+useEffect(() => {
+  if (!token) return
+
+  fetch('http://localhost:5000/account', {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error('Invalid session')
+      }
+
+      return response.json()
+    })
+    .then(data => setUser(data))
+    .catch(error => {
+      console.error(error)
+      sessionStorage.removeItem('token')
+      setToken('')
+      setUser(null)
+    })
+}, [token])
 
 
 async function handleRegister(event) {
@@ -71,6 +100,7 @@ async function handleLogin(event) {
     if (response.ok) {
       setUser(data.user)
       setToken(data.token)
+      sessionStorage.setItem('token', data.token)
       setUsername('')
       setPassword('')
       setPage('shop')
@@ -80,15 +110,61 @@ async function handleLogin(event) {
   }
 }
 function handleLogout() {
+  sessionStorage.removeItem('token')
   setUser(null)
   setToken('')
   setCart([])
   setMessage('')
   setPage('shop')
+  setCheckoutMessage('')
+}
+
+async function handleCheckout() {
+  if (!user || !token) {
+    setMessage('Please log in before checking out')
+    setPage('login')
+    return
+  }
+
+  if (cart.length === 0 || isCheckingOut) {
+    return
+  }
+
+  setIsCheckingOut(true)
+  setCheckoutMessage('')
+
+  try {
+    const response = await fetch('http://localhost:5000/checkout', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        cart: cart.map(item => ({ id: item.id }))
+      })
+    })
+
+    const data = await response.json()
+
+    if (response.ok) {
+      setCheckoutMessage(
+        `Purchase completed successfully! Order #${data.orderId} - Total: $${data.total.toFixed(2)}`
+      )
+      setCart([])
+    } else {
+      setCheckoutMessage(data.message)
+    }
+  } catch (error) {
+    setCheckoutMessage('Unable to connect to server')
+  } finally {
+    setIsCheckingOut(false)
+  }
 }
 
   function addToCart(product) {
     setCart([...cart, product])
+    setCheckoutMessage('')
   }
 
   function removeFromCart(index) {
@@ -130,6 +206,9 @@ function handleLogout() {
         {user && (
           <>
             <span>Welcome, {user.username}!</span>
+            <button onClick={() => setPage('account')}>
+              Account
+            </button>
             <button onClick={handleLogout}>Logout</button>
           </>
         )}
@@ -163,22 +242,56 @@ function handleLogout() {
         </>
         )}
 
-    {page === 'cart' && (
-      <>
-        <h1>Shopping Cart</h1>
 
-        {cart.length === 0 && <p>Your cart is empty.</p>}
-        {cart.map((item, index) => (
-          <div className="cart-item" key={index}>
-            <h3>{item.name}</h3>
-            <p>${item.price.toFixed(2)}</p>
-            <button onClick={() => removeFromCart(index)}>
-              Remove
-            </button>
-          </div>
-        ))}
-      </>
+{page === 'cart' && (
+  <>
+    <h1>Shopping Cart</h1>
+
+    {cart.length === 0 && <p>Your cart is empty.</p>}
+
+    {cart.map((item, index) => (
+      <div className="cart-item" key={index}>
+        <h3>{item.name}</h3>
+        <p>${item.price.toFixed(2)}</p>
+
+        <button
+          onClick={() => removeFromCart(index)}
+          disabled={isCheckingOut}
+        >
+          Remove
+        </button>
+      </div>
+    ))}
+
+    {cart.length > 0 && (
+      <div className="checkout-section">
+        <h2>Total: ${total.toFixed(2)}</h2>
+
+        {!user && (
+          <p>Please log in to complete your purchase.</p>
+        )}
+
+        <button
+          onClick={handleCheckout}
+          disabled={isCheckingOut}
+        >
+          {isCheckingOut ? 'Processing...' : 'Checkout'}
+        </button>
+
+        <p className="checkout-note">
+          Simulated checkout - No real payment required.
+        </p>
+      </div>
     )}
+
+    {checkoutMessage && (
+      <p className="checkout-message">
+        {checkoutMessage}
+      </p>
+    )}
+  </>
+)}
+
 
 {page === 'register' && (
   <div className="account-form">
@@ -244,6 +357,24 @@ function handleLogout() {
     {message && <p>{message}</p>}
   </div>
 )}
+
+    {page === 'account' && user && (
+      <div className="account-form">
+        <h1>My Account</h1>
+
+        <div className="account-info">
+          <h2>Personal Information</h2>
+
+          <p><strong>User ID:</strong> {user.id}</p>
+          <p><strong>Username:</strong> {user.username}</p>
+          <p><strong>Last Name:</strong> {user.last_name}</p>
+          <p>
+            <strong>Account Type:</strong>{' '}
+            {user.is_admin ? 'Administrator' : 'Customer'}
+          </p>
+        </div>
+      </div>
+    )}
 
       </main>
     </>

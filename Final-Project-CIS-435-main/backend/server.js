@@ -1,28 +1,181 @@
+
 const jwt = require('jsonwebtoken')
 const bcrypt = require('bcryptjs')
 const express = require('express')
 const cors = require('cors')
 const sqlite3 = require('sqlite3').verbose()
+
 const db = new sqlite3.Database('./store.db')
 const JWT_SECRET = process.env.JWT_SECRET || 'cis435-local-development-secret'
 
 db.on('open', () => {
     console.log('Database connected')
 })
+
 const app = express()
 
 app.use(cors())
 app.use(express.json())
 
+// ==================== DATABASE TABLES ====================
+
+db.serialize(() => {
+
+    // Enable foreign key enforcement
+    db.run('PRAGMA foreign_keys = ON')
+
+    // Products table
+    db.run(`
+        CREATE TABLE IF NOT EXISTS products (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            price REAL NOT NULL
+        )
+    `, (err) => {
+        if (err) {
+            console.error(err.message)
+            return
+        }
+
+        db.get('SELECT COUNT(*) AS count FROM products', (err, row) => {
+            if (err) {
+                console.error(err.message)
+                return
+            }
+
+            if (row.count === 0) {
+                const products = [
+                    ['Shirt', 25],
+                    ['Hoodie', 50],
+                    ['Pants', 45],
+                    ['Shorts', 30],
+                    ['Shoes', 75]
+                ]
+
+                const statement = db.prepare(
+                    'INSERT INTO products (name, price) VALUES (?, ?)'
+                )
+
+                products.forEach(product => {
+                    statement.run(product[0], product[1])
+                })
+
+                statement.finalize()
+
+                db.get('SELECT COUNT(*) AS count FROM products', (err, row) => {
+                    if (err) {
+                        console.error(err.message)
+                        return
+                    }
+
+                    console.log('Products exist:', row.count)
+                })
+            } else {
+                console.log('Products exist:', row.count)
+            }
+        })
+    })
+
+    // Users table
+    db.run(`
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL UNIQUE,
+            last_name TEXT NOT NULL DEFAULT '',
+            password_hash TEXT NOT NULL,
+            is_admin INTEGER NOT NULL DEFAULT 0
+        )
+    `, (err) => {
+        if (err) {
+            console.error(err.message)
+            return
+        }
+
+        db.all('PRAGMA table_info(users)', (err, columns) => {
+            if (err) {
+                console.error(err.message)
+                return
+            }
+
+            const hasLastName = columns.some(
+                column => column.name === 'last_name'
+            )
+
+            if (!hasLastName) {
+                db.run(`
+                    ALTER TABLE users
+                    ADD COLUMN last_name TEXT NOT NULL DEFAULT ''
+                `, (err) => {
+                    if (err) {
+                        console.error(err.message)
+                    } else {
+                        console.log('Last name column added successfully')
+                    }
+                })
+            } else {
+                console.log('Last name column already exists')
+            }
+        })
+    })
+
+    // Orders table
+    db.run(`
+        CREATE TABLE IF NOT EXISTS orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            total REAL NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    `, (err) => {
+        if (err) {
+            console.error(err.message)
+        } else {
+            console.log('Orders table ready')
+        }
+    })
+
+    // Order items table
+    db.run(`
+        CREATE TABLE IF NOT EXISTS order_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            order_id INTEGER NOT NULL,
+            product_id INTEGER NOT NULL,
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            price REAL NOT NULL,
+            FOREIGN KEY (order_id) REFERENCES orders(id),
+            FOREIGN KEY (product_id) REFERENCES products(id)
+        )
+    `, (err) => {
+        if (err) {
+            console.error(err.message)
+        } else {
+            console.log('Order items table ready')
+        }
+    })
+})
+
+// ==================== API ENDPOINTS ====================
+
+// Backend status
 app.get('/', (req, res) => {
     res.send('Backend running')
 })
 
+// Retrieve products
 app.get('/products', (req, res) => {
     db.all('SELECT * FROM products', (err, rows) => {
+        if (err) {
+            return res.status(500).json({
+                message: 'Database error'
+            })
+        }
+
         res.json(rows)
     })
 })
+
+// ==================== REGISTRATION ====================
 
 app.post('/register', async (req, res) => {
     const { username, last_name, password } = req.body
@@ -78,6 +231,8 @@ app.post('/register', async (req, res) => {
         })
     }
 })
+
+// ==================== LOGIN ====================
 
 app.post('/login', (req, res) => {
     const { username, password } = req.body
@@ -146,85 +301,74 @@ app.post('/login', (req, res) => {
     )
 })
 
-app.listen(5000, () => {
-    console.log('Server running on port 5000')
-})
+// ==================== ACCOUNT INFORMATION ====================
 
-db.run(`
-  CREATE TABLE IF NOT EXISTS products (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL,
-  price REAL NOT NULL
-)
+app.get('/account', (req, res) => {
+    const authHeader = req.headers.authorization
 
-`, () => {
-    db.get('SELECT COUNT(*) AS count FROM products', (err, row) => {
-    if (row.count === 0) {
-        const products = [
-            ['Shirt', 25],
-            ['Hoodie', 50],
-            ['Pants', 45],
-            ['Shorts', 30],
-            ['Shoes', 75],
-        ]
-    const statement = db.prepare (
-        'INSERT INTO products (name, price) VALUES (?, ?)'
-    )
-
-    products.forEach(product => {
-        statement.run(product[0], product[1])
-    })
-
-    statement.finalize()
-
-    db.get('SELECT COUNT(*) AS count FROM products', (err, row) => {
-        console.log(row.count)
-    })
-
-} 
-else {
-    console.log('Products exist: ', row.count)
-}
-    })
-})
-
-db.run(`
-    CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        username TEXT NOT NULL UNIQUE,
-        last_name TEXT NOT NULL DEFAULT '',
-        password_hash TEXT NOT NULL,
-        is_admin INTEGER NOT NULL DEFAULT 0
-    )
-`, (err) => {
-    if (err) {
-        console.error(err.message)
-        return
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({
+            message: 'Authentication required'
+        })
     }
 
-    db.all('PRAGMA table_info(users)', (err, columns) => {
-        if (err) {
-            console.error(err.message)
-            return
-        }
+    const token = authHeader.split(' ')[1]
 
-        const hasLastName = columns.some(
-            column => column.name === 'last_name'
-        )
+    try {
+        const decoded = jwt.verify(token, JWT_SECRET)
 
-        if (!hasLastName) {
-            db.run(`
-                ALTER TABLE users
-                ADD COLUMN last_name TEXT NOT NULL DEFAULT ''
-            `, (err) => {
+        db.get(
+            `SELECT id, username, last_name, is_admin
+             FROM users WHERE id = ?`,
+            [decoded.id],
+            (err, user) => {
                 if (err) {
-                    console.error(err.message)
-                } else {
-                    console.log('Last name column added successfully')
+                    return res.status(500).json({
+                        message: 'Database error'
+                    })
                 }
-            })
-        } else {
-            console.log('Last name column already exists')
-        }
-    })
+
+                if (!user) {
+                    return res.status(404).json({
+                        message: 'User not found'
+                    })
+                }
+
+                res.json(user)
+            }
+        )
+    } catch (error) {
+        res.status(401).json({
+            message: 'Invalid or expired token'
+        })
+    }
+})
+
+function authenticateUser(req, res, next) {
+    const authHeader = req.headers.authorization
+
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({
+            message: 'Authentication required'
+        })
+    }
+
+    const token = authHeader.split(' ')[1]
+
+    try {
+        const decoded = jwt.verify(token, JWT_SECRET)
+        req.userId = decoded.id
+        next()
+    } catch (error) {
+        res.status(401).json({
+            message: 'Invalid or expired token'
+        })
+    }
+}
+
+
+// ==================== START SERVER ====================
+
+app.listen(5000, () => {
+    console.log('Server running on port 5000')
 })

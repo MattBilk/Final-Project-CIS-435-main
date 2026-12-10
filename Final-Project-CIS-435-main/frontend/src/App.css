@@ -135,3 +135,57 @@ header {
   text-align: center;
   margin-top: 15px;
 }
+.account-info {
+  margin-top: 20px;
+}
+
+.account-info h2 {
+  margin-bottom: 20px;
+}
+
+.account-info p {
+  text-align: left;
+  padding: 12px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+
+.checkout-section {
+  margin-top: 25px;
+  padding: 20px;
+  border-top: 1px solid #ddd;
+  text-align: right;
+}
+
+.checkout-section button {
+  background-color: #222;
+  color: white;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.checkout-section button:hover {
+  background-color: #444;
+}
+
+.checkout-section button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.checkout-note {
+  font-size: 13px;
+  color: #777;
+  margin-top: 10px;
+}
+
+.checkout-message {
+  padding: 15px;
+  margin-top: 20px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  text-align: center;
+}
