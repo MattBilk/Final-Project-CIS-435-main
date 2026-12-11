@@ -21,3 +21,27 @@ Commit #6: 12/8
 
 Commit #7: 12/8
 -Quick start-app function for quickly loading up the site.
+
+Commit #8: 12/8
+- Modified the existing users table to include a last name attribute while preserving previously registered accounts.
+- Implemented frontend registration, allowing customers to create accounts using their username, last name, and password.
+- Added input validation, duplicate username detection, and registration confirmation messages.
+
+Commit #9: 12/9
+- Implemented frontend login and logout functionality, allowing registered customers to securely access their accounts.
+- Added session persistence so customers remain logged in when refreshing the website.
+- Created an Account page displaying the customer's user ID, username, last name, and account type.
+- Updated the navigation menu based on the customer's authentication status.
+
+Commit #10: 12/9
+- Created orders and order_items database tables to store customer purchases and individual purchased products.
+- Established relationships between users, orders, and products.
+- Connected purchases to individual customer accounts.
+- Implemented backend checkout functionality that validates products, calculates quantities, and determines the total purchase price.
+- Implemented database transactions to prevent incomplete purchases from being saved.
+- Successfully tested a simulated purchase of two shirts and one hoodie, totaling $100.
+
+Commit #11: 12/10
+- Resolved merge conflicts and integrated the user authentication, account management, and backend checkout functionality into the main branch.
+
+
