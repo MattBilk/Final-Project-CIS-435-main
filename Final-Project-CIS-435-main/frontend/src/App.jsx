@@ -12,11 +12,14 @@ function App() {
   const [message, setMessage] = useState('')
   const [user, setUser] = useState(null)
   const [token, setToken] = useState(
-  () => sessionStorage.getItem('token') || ''
+  
+    () => sessionStorage.getItem('token') || ''
 )
   const [checkoutMessage, setCheckoutMessage] = useState('')
   const [isCheckingOut, setIsCheckingOut] = useState(false)
-
+  const [orders, setOrders] = useState([])
+  const [ordersMessage, setOrdersMessage] = useState('')
+  const [ordersLoading, setOrdersLoading] = useState(false)
 
   useEffect(() => {
     fetch('/api/products')
@@ -49,6 +52,50 @@ useEffect(() => {
     })
 }, [token])
 
+useEffect(() => {
+  setOrders([])
+  setOrdersMessage('')
+  setOrdersLoading(false)
+
+  if (!token || page !== 'account') {
+    return
+  }
+
+  const controller = new AbortController()
+
+  async function fetchOrders() {
+    setOrdersLoading(true)
+
+    try {
+      const response = await fetch('http://localhost:5000/orders', {
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        signal: controller.signal
+      })
+
+      const data = await response.json()
+
+      if (response.ok) {
+        setOrders(data)
+      } else {
+        setOrdersMessage(data.message)
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setOrdersMessage('Unable to retrieve purchase history')
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        setOrdersLoading(false)
+      }
+    }
+  }
+
+  fetchOrders()
+
+  return () => controller.abort()
+}, [token, page])
 
 async function handleRegister(event) {
   event.preventDefault()
@@ -375,6 +422,51 @@ async function handleCheckout() {
         </div>
       </div>
     )}
+
+<div className="purchase-history">
+  <h2>Purchase History</h2>
+
+  {ordersLoading && <p>Loading purchases...</p>}
+
+  {ordersMessage && <p>{ordersMessage}</p>}
+
+  {!ordersLoading && !ordersMessage && orders.length === 0 && (
+    <p>You have not made any purchases yet.</p>
+  )}
+
+  {orders.map(order => (
+    <div className="order-card" key={order.id}>
+
+      <div className="order-header">
+        <h3>Order #{order.id}</h3>
+        <span className="order-status">Completed</span>
+      </div>
+
+      <p className="order-date">
+        Purchase Date: {
+          new Date(
+            order.created_at.replace(' ', 'T') + 'Z'
+          ).toLocaleString()
+        }
+      </p>
+
+        {order.items.map((item, index) => (
+          <div className="order-item" key={index}>
+            <span>{item.name}</span>
+            <span>Quantity: {item.quantity}</span>
+            <span>
+              ${(item.price * item.quantity).toFixed(2)}
+            </span>
+          </div>
+        ))}
+
+        <div className="order-total">
+          Total: ${order.total.toFixed(2)}
+        </div>
+
+      </div>
+    ))}
+  </div>
 
       </main>
     </>

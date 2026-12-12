@@ -498,6 +498,58 @@ app.post('/checkout', authenticateUser, async (req, res) => {
     }
 })
 
+// ==================== PURCHASE HISTORY ====================
+
+app.get('/orders', authenticateUser, (req, res) => {
+    const query = `
+        SELECT
+            orders.id AS order_id,
+            orders.total,
+            orders.created_at,
+            products.name AS product_name,
+            order_items.quantity,
+            order_items.price
+        FROM orders
+        JOIN order_items
+            ON orders.id = order_items.order_id
+        JOIN products
+            ON order_items.product_id = products.id
+        WHERE orders.user_id = ?
+        ORDER BY orders.id DESC, order_items.id ASC
+    `
+
+    db.all(query, [req.userId], (err, rows) => {
+        if (err) {
+            return res.status(500).json({
+                message: 'Unable to retrieve purchase history'
+            })
+        }
+
+        const orders = {}
+
+        rows.forEach(row => {
+            if (!orders[row.order_id]) {
+                orders[row.order_id] = {
+                    id: row.order_id,
+                    total: row.total,
+                    created_at: row.created_at,
+                    items: []
+                }
+            }
+
+            orders[row.order_id].items.push({
+                name: row.product_name,
+                quantity: row.quantity,
+                price: row.price
+            })
+        })
+
+        res.json(
+            Object.values(orders).sort((a, b) => b.id - a.id)
+        )
+    })
+})
+
 // ==================== START SERVER ====================
 
 app.listen(5000, () => {
