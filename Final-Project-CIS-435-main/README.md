@@ -45,3 +45,15 @@ Commit #11: 12/10
 - Resolved merge conflicts and integrated the user authentication, account management, and backend checkout functionality into the main branch.
 
 
+Commit #12: 12/12
+- Successfully tested frontend simulated checkout, allowing customers to complete purchases directly from the shopping cart.
+- Added purchase confirmation displaying the order ID and total purchase amount.
+- Verified that the shopping cart automatically clears after a successful purchase.
+
+Commit #13: 12/12
+- Implemented customer purchase history associated with individual user accounts.
+- Added functionality to retrieve previous orders, purchase dates, product names, quantities, and purchase totals.
+- Successfully tested purchase history retrieval from the database.
+- Added a purchase history section to the Account page, with frontend testing pending.
+
+
