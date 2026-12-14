@@ -274,9 +274,11 @@ async function handleCheckout() {
           {products.map(product => (
             <div className="product" key={product.id}>
               <div className="product-image">
-                {product.name} Image
+                <img
+                  src={`/images/${product.name.toLowerCase()}.jpg`}
+                  alt={product.name}
+                />
               </div>
-
               <h3>{product.name}</h3>
               <p>${product.price.toFixed(2)}</p>
 
@@ -423,8 +425,9 @@ async function handleCheckout() {
       </div>
     )}
 
-<div className="purchase-history">
-  <h2>Purchase History</h2>
+{page === 'account' && user && (
+  <div className="purchase-history">
+    <h2>Purchase History</h2>
 
   {ordersLoading && <p>Loading purchases...</p>}
 
@@ -467,7 +470,7 @@ async function handleCheckout() {
       </div>
     ))}
   </div>
-
+)}
       </main>
     </>
   )
