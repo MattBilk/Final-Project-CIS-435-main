@@ -44,7 +44,6 @@ Commit #10: 12/9
 Commit #11: 12/10
 - Resolved merge conflicts and integrated the user authentication, account management, and backend checkout functionality into the main branch.
 
-
 Commit #12: 12/12
 - Successfully tested frontend simulated checkout, allowing customers to complete purchases directly from the shopping cart.
 - Added purchase confirmation displaying the order ID and total purchase amount.
@@ -56,4 +55,11 @@ Commit #13: 12/12
 - Successfully tested purchase history retrieval from the database.
 - Added a purchase history section to the Account page, with frontend testing pending.
 
+Commit #14: 12/14
+- Successfully tested frontend purchase history and verified that previous purchases display correctly on the Account page.
+- Added product images for shirts, hoodies, pants, shorts, and shoes.
+- Connected product images to their corresponding products.
+- Updated CSS styling to maintain consistent product image dimensions and layout.
+- Fixed purchase history visibility to restrict its display to the Account page.
+- Completed implementation of all eight assigned customer-facing features.
 
