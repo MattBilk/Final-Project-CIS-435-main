@@ -37,5 +37,73 @@ Commit #8: 12/14
 <img width="365" height="310" alt="image" src="https://github.com/user-attachments/assets/f499ad54-6d45-407f-9c5a-a9044bb7187e" />
 <img width="1280" height="155" alt="image" src="https://github.com/user-attachments/assets/1a3f6f60-721c-4267-89bb-0dbbbfcaa952" />
 
+Francisco's Commits:
 
+Commit #8: 12/8
+
+Updated the SQLite users table to include the last name attribute.
+
+Implemented a database migration to support existing user accounts without deleting existing data.
+
+Commit #9: 12/9
+
+Implemented frontend registration and login functionality.
+
+Connected registration and login forms to backend API endpoints.
+
+Implemented password hashing and JWT authentication.
+
+Added session management and logout functionality.
+
+Commit #10: 12/9
+
+Created the customer Account page to display personal information.
+
+Added functionality to retrieve authenticated user information from the SQLite database.
+
+Displayed user ID, username, last name, and account type.
+
+Commit #11: 12/10
+
+Created Orders and Order Items tables in the SQLite database.
+
+Connected purchases to individual customer accounts.
+
+Implemented backend checkout functionality to calculate purchase totals and store order information.
+
+Added database transactions to prevent incomplete purchases.
+
+Successfully tested backend checkout and database storage.
+![alt text](image-1.png)
+Commit #12: 12/12
+
+Implemented and tested frontend simulated checkout, allowing customers to complete purchases directly from the shopping cart.
+
+Added purchase confirmation displaying the order ID and total purchase amount.
+
+Added functionality to automatically clear the shopping cart after a successful purchase.
+
+Commit #13: 12/12
+
+Implemented customer purchase history associated with individual user accounts.
+
+Added functionality to retrieve previous orders, purchase dates, product names, quantities, and purchase totals.
+
+Successfully tested purchase history retrieval from the database.
+
+Created a purchase history section on the customer Account page.
+![alt text](image-2.png)
+Commit #14: 12/14
+
+Successfully tested frontend purchase history and verified that previous purchases display correctly on the Account page.
+
+Added product images for shirts, hoodies, pants, shorts, and shoes.
+
+Connected product images to their corresponding products.
+
+Updated CSS styling to maintain consistent product image dimensions and layout.
+
+Updated purchase history visibility to restrict its display to the Account page.
+
+Completed implementation of all eight assigned customer-facing features.
 
