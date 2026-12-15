@@ -21,3 +21,7 @@ Commit #6: 12/8
 
 Commit #7: 12/8
 -Quick start-app function for quickly loading up the site.
+
+Commit #8: 12/14
+
+Updated registration and login forms, now using email and first name. Adjusted backend connection for local hosts. Moved welcome message below nav bar.
