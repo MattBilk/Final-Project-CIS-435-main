@@ -335,10 +335,6 @@ async function handleCheckout() {
         >
           {isCheckingOut ? 'Processing...' : 'Checkout'}
         </button>
-
-        <p className="checkout-note">
-          Simulated checkout - No real payment required.
-        </p>
       </div>
     )}
 
