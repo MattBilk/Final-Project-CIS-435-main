@@ -17,7 +17,7 @@ const app = express()
 app.use(cors())
 app.use(express.json())
 
-// ==================== DATABASE TABLES ====================
+//Database tables
 
 db.serialize(() => {
 
@@ -131,7 +131,7 @@ db.serialize(() => {
     })
 })
 
-// ==================== API ENDPOINTS ====================
+//API endpoints
 
 // Backend status
 app.get('/', (req, res) => {
@@ -278,7 +278,7 @@ app.post('/login', (req, res) => {
     )
 })
 
-// ==================== ACCOUNT INFORMATION ====================
+//Account info
 
 app.get('/account', (req, res) => {
     const authHeader = req.headers.authorization
@@ -321,8 +321,6 @@ app.get('/account', (req, res) => {
     }
 })
 
-// ==================== AUTHENTICATION MIDDLEWARE ====================
-
 function authenticateUser(req, res, next) {
     const authHeader = req.headers.authorization
 
@@ -345,7 +343,7 @@ function authenticateUser(req, res, next) {
     }
 }
 
-// ==================== CHECKOUT ====================
+//Checkout
 
 app.post('/checkout', authenticateUser, async (req, res) => {
     const { cart } = req.body || {}
@@ -475,7 +473,7 @@ app.post('/checkout', authenticateUser, async (req, res) => {
     }
 })
 
-// ==================== PURCHASE HISTORY ====================
+//Purchase history
 
 app.get('/orders', authenticateUser, (req, res) => {
     const query = `
@@ -527,7 +525,7 @@ app.get('/orders', authenticateUser, (req, res) => {
     })
 })
 
-// ==================== START SERVER ====================
+//Start server
 
 app.listen(5000, () => {
     console.log('Server running on port 5000')
