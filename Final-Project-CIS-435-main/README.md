@@ -14,6 +14,7 @@ Commit #2: 12/2
 
 Commit #3: 12/5
 - Added shopping cart functionality, which is adding and removing products, while also seeing product prices in cart. Also added styling for cart.
+<img width="1280" height="582" alt="image" src="https://github.com/user-attachments/assets/1e8a8f3d-dd50-4c18-b20d-ad7be917339f" />
 
 
 Commit #4: 12/6
@@ -27,6 +28,14 @@ Commit #6: 12/8
 
 Commit #7: 12/8
 - Quick start-app function for quickly loading up the site.
+<img width="637" height="271" alt="image" src="https://github.com/user-attachments/assets/b91920a4-ccc3-4fb7-acbe-ad55b210ca68" />
+
 
 Commit #8: 12/14
 - Updated registration and login forms, now using email and first name. Adjusted backend connection for local hosts. Moved welcome message below nav bar.
+<img width="352" height="408" alt="image" src="https://github.com/user-attachments/assets/8cbc1d39-75f6-4838-8ff2-20fd21fff313" />
+<img width="365" height="310" alt="image" src="https://github.com/user-attachments/assets/f499ad54-6d45-407f-9c5a-a9044bb7187e" />
+<img width="1280" height="155" alt="image" src="https://github.com/user-attachments/assets/1a3f6f60-721c-4267-89bb-0dbbbfcaa952" />
+
+
+
