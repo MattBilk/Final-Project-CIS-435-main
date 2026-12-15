@@ -80,42 +80,18 @@ db.serialize(() => {
     db.run(`
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT NOT NULL UNIQUE,
-            last_name TEXT NOT NULL DEFAULT '',
+            first_name TEXT NOT NULL,
+            last_name TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE,
             password_hash TEXT NOT NULL,
             is_admin INTEGER NOT NULL DEFAULT 0
         )
     `, (err) => {
         if (err) {
             console.error(err.message)
-            return
+        } else {
+            console.log('Users table ready')
         }
-
-        db.all('PRAGMA table_info(users)', (err, columns) => {
-            if (err) {
-                console.error(err.message)
-                return
-            }
-
-            const hasLastName = columns.some(
-                column => column.name === 'last_name'
-            )
-
-            if (!hasLastName) {
-                db.run(`
-                    ALTER TABLE users
-                    ADD COLUMN last_name TEXT NOT NULL DEFAULT ''
-                `, (err) => {
-                    if (err) {
-                        console.error(err.message)
-                    } else {
-                        console.log('Last name column added successfully')
-                    }
-                })
-            } else {
-                console.log('Last name column already exists')
-            }
-        })
     })
 
     // Orders table
@@ -175,17 +151,18 @@ app.get('/products', (req, res) => {
     })
 })
 
-// ==================== REGISTRATION ====================
-
+//Registration
 app.post('/register', async (req, res) => {
-    const { username, last_name, password } = req.body
+    const { first_name, last_name, email, password } = req.body
 
     if (
-        typeof username !== 'string' ||
+        typeof first_name !== 'string' ||
         typeof last_name !== 'string' ||
+        typeof email !== 'string' ||
         typeof password !== 'string' ||
-        !username.trim() ||
+        !first_name.trim() ||
         !last_name.trim() ||
+        !email.trim() ||
         !password
     ) {
         return res.status(400).json({
@@ -203,14 +180,14 @@ app.post('/register', async (req, res) => {
         const password_hash = await bcrypt.hash(password, 10)
 
         db.run(
-            `INSERT INTO users (username, last_name, password_hash)
-             VALUES (?, ?, ?)`,
-            [username.trim(), last_name.trim(), password_hash],
+            `INSERT INTO users (first_name, last_name, email, password_hash)
+             VALUES (?, ?, ?, ?)`,
+            [first_name.trim(), last_name.trim(), email.trim().toLowerCase(), password_hash],
             function (err) {
                 if (err) {
                     if (err.code === 'SQLITE_CONSTRAINT') {
                         return res.status(409).json({
-                            message: 'Username already exists'
+                            message: 'Email already exists'
                         })
                     }
 
@@ -232,25 +209,24 @@ app.post('/register', async (req, res) => {
     }
 })
 
-// ==================== LOGIN ====================
-
+//Login
 app.post('/login', (req, res) => {
-    const { username, password } = req.body
+    const { email, password } = req.body
 
     if (
-        typeof username !== 'string' ||
+        typeof email !== 'string' ||
         typeof password !== 'string' ||
-        !username.trim() ||
+        !email.trim() ||
         !password
     ) {
         return res.status(400).json({
-            message: 'Username and password are required'
+            message: 'Email and password are required'
         })
     }
 
     db.get(
-        'SELECT * FROM users WHERE username = ?',
-        [username.trim()],
+        'SELECT * FROM users WHERE email = ?',
+        [email.trim().toLowerCase()],
         async (err, user) => {
             if (err) {
                 return res.status(500).json({
@@ -260,7 +236,7 @@ app.post('/login', (req, res) => {
 
             if (!user) {
                 return res.status(401).json({
-                    message: 'Invalid username or password'
+                    message: 'Invalid email or password'
                 })
             }
 
@@ -272,7 +248,7 @@ app.post('/login', (req, res) => {
 
                 if (!validPassword) {
                     return res.status(401).json({
-                        message: 'Invalid username or password'
+                        message: 'Invalid email or password'
                     })
                 }
 
@@ -287,8 +263,9 @@ app.post('/login', (req, res) => {
                     token: token,
                     user: {
                         id: user.id,
-                        username: user.username,
+                        first_name: user.first_name,
                         last_name: user.last_name,
+                        email: user.email,
                         is_admin: user.is_admin
                     }
                 })
@@ -318,7 +295,7 @@ app.get('/account', (req, res) => {
         const decoded = jwt.verify(token, JWT_SECRET)
 
         db.get(
-            `SELECT id, username, last_name, is_admin
+            `SELECT id, first_name, last_name, email, is_admin
              FROM users WHERE id = ?`,
             [decoded.id],
             (err, user) => {

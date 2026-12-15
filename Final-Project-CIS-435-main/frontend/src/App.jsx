@@ -6,8 +6,9 @@ function App() {
   const [page, setPage] = useState('shop')
 
   const [products, setProducts] = useState([])
-  const [username, setUsername] = useState('')
+  const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
+  const [email, setEmail ] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
   const [user, setUser] = useState(null)
@@ -31,7 +32,7 @@ function App() {
 useEffect(() => {
   if (!token) return
 
-  fetch('http://localhost:5000/account', {
+  fetch('/account', {
     headers: {
       Authorization: `Bearer ${token}`
     }
@@ -67,7 +68,7 @@ useEffect(() => {
     setOrdersLoading(true)
 
     try {
-      const response = await fetch('http://localhost:5000/orders', {
+      const response = await fetch('/orders', {
         headers: {
           Authorization: `Bearer ${token}`
         },
@@ -101,14 +102,15 @@ async function handleRegister(event) {
   event.preventDefault()
 
   try {
-    const response = await fetch('http://localhost:5000/register', {
+    const response = await fetch('/register', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        username: username,
+        first_name: firstName,
         last_name: lastName,
+        email: email,
         password: password
       })
     })
@@ -117,8 +119,9 @@ async function handleRegister(event) {
     setMessage(data.message)
 
     if (response.ok) {
-      setUsername('')
+      setFirstName('')
       setLastName('')
+      setEmail('')
       setPassword('')
     }
   } catch (error) {
@@ -130,13 +133,13 @@ async function handleLogin(event) {
   event.preventDefault()
 
   try {
-    const response = await fetch('http://localhost:5000/login', {
+    const response = await fetch('/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        username: username,
+        email: email,
         password: password
       })
     })
@@ -148,7 +151,7 @@ async function handleLogin(event) {
       setUser(data.user)
       setToken(data.token)
       sessionStorage.setItem('token', data.token)
-      setUsername('')
+      setEmail('')
       setPassword('')
       setPage('shop')
     }
@@ -181,7 +184,7 @@ async function handleCheckout() {
   setCheckoutMessage('')
 
   try {
-    const response = await fetch('http://localhost:5000/checkout', {
+    const response = await fetch('/checkout', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -236,14 +239,16 @@ async function handleCheckout() {
           <>
             <button onClick={() => {
               setMessage('')
-              setUsername('')
+              setFirstName('')
+              setLastName('')
+              setEmail('')
               setPassword('')
               setPage('register')
             }}>Register</button>
 
             <button onClick={() => {
               setMessage('')
-              setUsername('')
+              setEmail('')
               setPassword('')
               setPage('login')
             }}>Login</button>
@@ -252,7 +257,6 @@ async function handleCheckout() {
 
         {user && (
           <>
-            <span>Welcome, {user.username}!</span>
             <button onClick={() => setPage('account')}>
               Account
             </button>
@@ -260,10 +264,15 @@ async function handleCheckout() {
           </>
         )}
 
-        <button>Admin</button>
       </nav>
 
       </header>
+
+      {user && (
+        <div className="welcome-banner">
+          Welcome, {user.first_name}!
+        </div>
+      )}
 
       <main>
         {page === 'shop' && (
@@ -347,11 +356,11 @@ async function handleCheckout() {
     <h1>Create Account</h1>
 
     <form onSubmit={handleRegister}>
-      <label>Username</label>
+      <label>First Name</label>
       <input
         type="text"
-        value={username}
-        onChange={e => setUsername(e.target.value)}
+        value={firstName}
+        onChange={e => setFirstName(e.target.value)}
         required
       />
 
@@ -360,6 +369,14 @@ async function handleCheckout() {
         type="text"
         value={lastName}
         onChange={e => setLastName(e.target.value)}
+        required
+      />
+
+      <label>Email</label>
+      <input
+        type="email"
+        value={email}
+        onChange={e => setEmail(e.target.value)}
         required
       />
 
@@ -384,11 +401,11 @@ async function handleCheckout() {
     <h1>Login</h1>
 
     <form onSubmit={handleLogin}>
-      <label>Username</label>
+      <label>Email</label>
       <input
         type="text"
-        value={username}
-        onChange={e => setUsername(e.target.value)}
+        value={email}
+        onChange={e => setEmail(e.target.value)}
         required
       />
 
@@ -415,8 +432,9 @@ async function handleCheckout() {
           <h2>Personal Information</h2>
 
           <p><strong>User ID:</strong> {user.id}</p>
-          <p><strong>Username:</strong> {user.username}</p>
+          <p><strong>First Name:</strong> {user.first_name}</p>
           <p><strong>Last Name:</strong> {user.last_name}</p>
+          <p><strong>Email:</strong> {user.email}</p>
           <p>
             <strong>Account Type:</strong>{' '}
             {user.is_admin ? 'Administrator' : 'Customer'}
