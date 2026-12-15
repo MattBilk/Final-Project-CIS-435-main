@@ -1,14 +1,20 @@
 # Final-Project-CIS-435
 Matthew Bilko and Francisco Hernandez Clothing Store
 
+
+Matthews Commits: 
+
 Commit #1: 11/30
 - Created React frontend and structure for the storefront.
 
 Commit #2: 12/2
 - Added CSS styling for frontend and changed appearance and layout of product display.
+<img width="1274" height="674" alt="image" src="https://github.com/user-attachments/assets/96f3a5ca-4e3f-4b99-95e1-a2c430748683" />
+
 
 Commit #3: 12/5
 - Added shopping cart functionality, which is adding and removing products, while also seeing product prices in cart. Also added styling for cart.
+
 
 Commit #4: 12/6
 - Created the SQLite database and product table. Added products to database.
