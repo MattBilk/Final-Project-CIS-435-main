@@ -20,8 +20,7 @@ Commit #6: 12/8
 - Created user tables in SQLite, including emial, name, password, with administrator status. This is backend registration for now using password hashing and authentication tokens.
 
 Commit #7: 12/8
--Quick start-app function for quickly loading up the site.
+- Quick start-app function for quickly loading up the site.
 
 Commit #8: 12/14
-
-Updated registration and login forms, now using email and first name. Adjusted backend connection for local hosts. Moved welcome message below nav bar.
+- Updated registration and login forms, now using email and first name. Adjusted backend connection for local hosts. Moved welcome message below nav bar.
